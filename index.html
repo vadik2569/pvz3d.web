@@ -126,6 +126,24 @@
         .hidden {
             display: none !important;
         }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #3e2723;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #8d6e63;
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a1887f;
+        }
     </style>
 </head>
 
@@ -149,6 +167,19 @@
             <div id="debug-msg" style="color:red; background:black; padding:5px; height: fit-content;">State: Init</div>
         </div>
 
+        <!-- BOSS HP BAR -->
+        <div id="boss-hp-container" class="hidden"
+            style="position:fixed; top:80px; left:50%; transform:translateX(-50%); width:600px; background:rgba(0,0,0,0.7); border:3px solid #f44336; padding:5px; border-radius:10px; z-index:2000;">
+            <div
+                style="color:#f44336; font-family:'Courier New'; font-weight:bold; margin-bottom:5px; text-align:center;">
+                DR. ZOMBOSS</div>
+            <div style="width:100%; height:20px; background:#333; border-radius:5px; overflow:hidden;">
+                <div id="boss-hp-fill"
+                    style="width:100%; height:100%; background:linear-gradient(to right, #f44336, #ff7043); transition: width 0.3s;">
+                </div>
+            </div>
+        </div>
+
         <!-- NAME INPUT OVERLAY (Positions on top of 3D Sign) -->
         <input type="text" id="nickname" value="Player 1" style="position: absolute; top: 15%; left: 15%; transform: rotate(-5deg);
                    background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjOGQ2ZTYzIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHRQPSIxMDAiLz48L3N2Zz4=');
@@ -159,27 +190,62 @@
 
         <!-- LEVEL SELECTOR -->
         <div id="level-select-screen" class="center-menu interactive hidden"
-            style="background: rgba(0,0,0,0.8); border: none; padding: 0; background-color: transparent; box-shadow: none;">
+            style="background: rgba(0,0,0,0.9); border: none; padding: 0; background-color: transparent; box-shadow: none;">
 
             <!-- Stone Frame Container -->
-            <div
-                style="background: #546e7a; padding: 20px; border: 15px solid #37474f; border-radius: 20px; box-shadow: 10px 10px 30px rgba(0,0,0,0.5); width: 500px; margin: auto;">
+            <div id="world-select-container"
+                style="background: #546e7a; padding: 20px; border: 15px solid #37474f; border-radius: 20px; box-shadow: 10px 10px 30px rgba(0,0,0,0.5); width: 800px; margin: auto;">
                 <h2
                     style="color:#a5d6a7; font-family: 'Courier New', serif; text-transform:uppercase; margin-top:0; text-shadow: 2px 2px #000;">
-                    Select Level</h2>
+                    Select World</h2>
 
-                <div style="display:flex; gap:15px; justify-content: center;">
-                    <div class="level-card" onclick="selectLevel('day')"
-                        style="background: #81C784; padding:20px; border:4px solid #2e7d32; cursor:pointer; width: 150px; transition: transform 0.2s;">
+                <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:15px; justify-items: center;">
+                    <div class="level-card" onclick="showLevelNumbers('day')"
+                        style="background: #81C784; padding:15px; border:4px solid #2e7d32; cursor:pointer; width: 200px; transition: transform 0.2s;">
                         <h3 style="margin:0; color: #1b5e20;">Day</h3>
-                        <p style="font-size:12px; color: #1b5e20;">Standard Lawn</p>
+                        <p style="font-size:12px; color: #1b5e20;">Levels 1-1 to 1-10</p>
                     </div>
-                    <div class="level-card" onclick="selectLevel('night')"
-                        style="background: #3f51b5; padding:20px; border:4px solid #1a237e; cursor:pointer; color:white; width: 150px; transition: transform 0.2s;">
+                    <div class="level-card" onclick="showLevelNumbers('night')"
+                        style="background: #3f51b5; padding:15px; border:4px solid #1a237e; cursor:pointer; color:white; width: 200px; transition: transform 0.2s;">
                         <h3 style="margin:0;">Night</h3>
-                        <p style="font-size:12px;">No Sun from Sky</p>
+                        <p style="font-size:12px;">Levels 2-1 to 2-10</p>
+                    </div>
+                    <div class="level-card" onclick="showLevelNumbers('pool')"
+                        style="background: #e1f5fe; padding:15px; border:4px solid #0288d1; cursor:pointer; width: 200px; transition: transform 0.2s;">
+                        <h3 style="margin:0; color: #0277bd;">Pool</h3>
+                        <p style="font-size:12px; color: #0277bd;">Levels 3-1 to 3-10</p>
+                    </div>
+                    <!-- New Worlds -->
+                    <div class="level-card" onclick="showLevelNumbers('fog')"
+                        style="background: #cfd8dc; padding:15px; border:4px solid #455a64; cursor:pointer; width: 200px; transition: transform 0.2s;">
+                        <h3 style="margin:0; color: #37474f;">Fog</h3>
+                        <p style="font-size:12px; color: #37474f;">Levels 4-1 to 4-10</p>
+                    </div>
+                    <div class="level-card" onclick="showLevelNumbers('roof')"
+                        style="background: #f4511e; padding:15px; border:4px solid #bf360c; cursor:pointer; color:white; width: 200px; transition: transform 0.2s;">
+                        <h3 style="margin:0;">Roof</h3>
+                        <p style="font-size:12px;">Levels 5-1 to 5-10</p>
+                    </div>
+                    <div class="level-card" onclick="showLevelNumbers('final')"
+                        style="background: #4a148c; padding:15px; border:4px solid #311b92; cursor:pointer; color:#ffeb3b; width: 200px; transition: transform 0.2s;">
+                        <h3 style="margin:0;">FINAL</h3>
+                        <p style="font-size:12px;">Dr. Zomboss (6-1)</p>
                     </div>
                 </div>
+            </div>
+
+            <!-- LEVEL NUMBERS SUB-MENU -->
+            <div id="level-number-container" class="hidden"
+                style="background: #8d6e63; padding: 20px; border: 10px solid #5d4037; border-radius: 20px; width: 600px; margin: auto;">
+                <h2 id="level-number-title"
+                    style="color:#fff; font-family: 'Courier New'; text-transform:uppercase; margin-top:0;">Level
+                    Selector</h2>
+                <div id="level-grid" style="display:grid; grid-template-columns: repeat(5, 1fr); gap:10px;">
+                    <!-- Filled by JS -->
+                </div>
+                <button onclick="backToWorldSelect()"
+                    style="margin-top:20px; width:100%; padding:10px; background:#5d4037; color:white; border:none; cursor:pointer;">BACK
+                    TO WORLDS</button>
             </div>
 
             <!-- Stone Slab Back Button -->
@@ -203,6 +269,58 @@
                 onmouseout="this.style.transform='perspective(200px) rotateX(10deg)'">
                 BACK
             </button>
+        </div>
+
+        <!-- SHOP SCREEN -->
+        <div id="shop-screen" class="center-menu interactive hidden"
+            style="background: #5d4037; border: 15px solid #3e2723; width: 700px; padding: 30px; border-radius: 20px;">
+            <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h1 style="color:#ffeb3b; font-family:'Courier New'; margin:0; text-shadow: 2px 2px #000;">CRAZY DAVE'S
+                    SHOP</h1>
+                <div
+                    style="background:#000; color:#ffd700; padding:10px; border:2px solid #ffd700; font-family:'Courier New'; font-weight:bold; font-size:24px;">
+                    💰 <span id="shop-coins">500</span>
+                </div>
+            </div>
+
+            <div
+                style="display:grid; grid-template-columns: repeat(3, 1fr); gap:15px; max-height: 400px; overflow-y: auto; padding:10px; background: rgba(0,0,0,0.3); border-radius: 10px;">
+                <!-- Extra Slots -->
+                <div class="shop-item" onclick="buyUpgrade('slot')"
+                    style="background:#8d6e63; padding:15px; border:4px solid #3e2723; border-radius:10px; cursor:pointer; text-align:center;">
+                    <div style="font-size:30px;">🎒</div>
+                    <h3 style="color:white; margin:10px 0;">Extra Slot</h3>
+                    <p style="color:#ffeb3b; font-weight:bold;">Price: 💰 <span id="slot-price">750</span></p>
+                    <p style="font-size:12px; color:#d7ccc8;">Unlock a new seed slot!</p>
+                </div>
+
+                <!-- Mini Games -->
+                <div class="shop-item" onclick="buyUpgrade('minigame_bowling')"
+                    style="background:#8d6e63; padding:15px; border:4px solid #3e2723; border-radius:10px; cursor:pointer; text-align:center;">
+                    <div style="font-size:30px;">🎳</div>
+                    <h3 style="color:white; margin:10px 0;">W-nut Bowling</h3>
+                    <p style="color:#ffeb3b; font-weight:bold;">Price: 💰 1000</p>
+                </div>
+
+                <div class="shop-item" onclick="buyUpgrade('minigame_zombotany')"
+                    style="background:#8d6e63; padding:15px; border:4px solid #3e2723; border-radius:10px; cursor:pointer; text-align:center;">
+                    <div style="font-size:30px;">🧟‍♂️🌱</div>
+                    <h3 style="color:white; margin:10px 0;">Zom-botany</h3>
+                    <p style="color:#ffeb3b; font-weight:bold;">Price: 💰 1500</p>
+                </div>
+            </div>
+
+            <button onclick="hideShop()"
+                style="margin-top:20px; width:100%; padding:15px; background:#f44336; color:white; border:none; font-weight:bold; cursor:pointer; border-radius:10px;">DONE</button>
+        </div>
+
+        <!-- LEVEL COMPLETE -->
+        <div id="level-complete-screen" class="center-menu interactive hidden"
+            style="border-color: #4caf50; background: rgba(0,0,0,0.8);">
+            <h1 style="color:#4caf50; font-size:60px;">LEVEL COMPLETE!</h1>
+            <p style="font-size:24px; color:white;">You protected your lawn!</p>
+            <button onclick="location.reload()" style="background:#4caf50; border:4px solid #1b5e20;">Next
+                Level</button>
         </div>
 
         <!-- GAME OVER -->
@@ -296,9 +414,41 @@
             </div>
 
             <div id="hud-slots" style="display:flex; gap:10px;"></div>
+
+            <!-- SPEED BUTTONS -->
+            <div id="speed-controls" style="display:flex; gap:5px; margin-left: 20px;">
+                <button onclick="state.timeScale=1"
+                    style="background:#555; color:white; border:2px solid #ccc; cursor:pointer; padding:2px 5px;">1X</button>
+                <button onclick="state.timeScale=2"
+                    style="background:#555; color:white; border:2px solid #ccc; cursor:pointer; padding:2px 5px;">2X</button>
+                <button onclick="state.timeScale=4"
+                    style="background:#555; color:white; border:2px solid #ccc; cursor:pointer; padding:2px 5px;">4X</button>
+                <button onclick="state.timeScale=8"
+                    style="background:#555; color:white; border:2px solid #ccc; cursor:pointer; padding:2px 5px;">8X</button>
+            </div>
+
+            <!-- MENU BUTTON -->
+            <button onclick="location.reload()"
+                style="margin-left:auto; background:#f44336; border:4px solid #b71c1c; color:white; font-weight:bold; padding:5px 15px; border-radius:5px; cursor:pointer;">
+                MENU
+            </button>
         </div>
 
+        <!-- START BUTTON OVERLAY -->
+        <button id="start-wave-btn" class="interactive hidden" style="position:absolute; top: 100px; left: 50%; translate: -50% 0; 
+                   background:#4caf50; border: 4px solid #1b5e20; color: white; padding: 15px 50px; 
+                   font-size: 32px; font-weight: bold; font-family: 'Courier New'; cursor: pointer;
+                   box-shadow: 0 10px 0 #1b5e20; border-radius: 10px; z-index: 1000;" onclick="startWaveAction()">
+            START!
+        </button>
+
     </div>
+
+    <!-- AUDIO -->
+    <audio id="bgm-menu" loop src="music/Zombotany - Extended - Plants vs. Zombies FanMade OST.mp3"></audio>
+    <audio id="bgm-day" loop src="music/lawnbgm(7).mp3"></audio>
+    <audio id="bgm-night" loop src="music/vadimnz1.mp3"></audio>
+    <audio id="bgm-pool" loop src="music/waterygravesv2 (1).mp3"></audio>
 
     <!-- LIBRARIES -->
     <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
@@ -308,12 +458,13 @@
         // --- GLOBAL STATE ---
         const CONFIG = {
             GRID_W: 9,
-            GRID_H: 5,
+            GRID_H: 6,
             TILE_SIZE: 10
         };
 
         let state = {
-            scene: 'MENU', // MENU, SELECT, SEEDS, GAME
+            scene: 'MENU',
+            levelType: 'day', // day, night, pool
             sun: 150,
             score: 0,
             plants: [],
@@ -321,7 +472,63 @@
             projectiles: [],
             suns: [],
             isHost: true,
-            players: []
+            players: [],
+            waveStarted: false,
+
+            // Level/Wave tracking
+            levelId: '1-1',
+            currentWave: 0,
+            totalWaves: 1,
+            zombiesToSpawn: 0,
+            zombiesSpawnedInWave: 0,
+            levelComplete: false,
+
+            // Shop/Progression
+            coins: 500, // Starting coins
+            unlockedSlots: 6, // Default slots
+            unlockedMinigames: [], // List of unlocked minigame IDs
+            timeScale: 1 // Speed control: 1, 2, 4, 8
+        };
+
+        const LEVEL_DATA = {
+            'day': Array.from({ length: 10 }, (_, i) => ({
+                id: `1-${i + 1}`,
+                waves: i < 3 ? 1 : (i < 8 ? 2 : 3),
+                zombieTypes: i < 4 ? ['zombie'] : (i < 7 ? ['zombie', 'conehead'] : ['zombie', 'conehead', 'buckethead', 'football']),
+                zombiesPerWave: 5 + i * 3
+            })),
+            'night': Array.from({ length: 10 }, (_, i) => ({
+                id: `2-${i + 1}`,
+                waves: i < 3 ? 1 : (i < 8 ? 2 : 3),
+                zombieTypes: i < 4 ? ['zombie', 'conehead'] : (i < 7 ? ['zombie', 'conehead', 'buckethead'] : ['zombie', 'conehead', 'buckethead', 'football', 'brickhead']),
+                zombiesPerWave: 8 + i * 3
+            })),
+            'pool': Array.from({ length: 10 }, (_, i) => ({
+                id: `3-${i + 1}`,
+                waves: i < 3 ? 1 : (i < 8 ? 2 : 3),
+                zombieTypes: i < 4 ? ['zombie', 'conehead', 'buckethead'] : (i < 7 ? ['zombie', 'conehead', 'buckethead', 'football', 'zombotany_pea'] : ['zombie', 'conehead', 'buckethead', 'football', 'brickhead', 'blackfootball', 'zombotany_pea', 'zombotany_wallnut']),
+                zombiesPerWave: 10 + i * 4
+            })),
+            'fog': Array.from({ length: 10 }, (_, i) => ({
+                id: `4-${i + 1}`,
+                waves: i < 5 ? 2 : 3,
+                zombieTypes: ['zombie', 'conehead', 'buckethead', 'football', 'zombotany_pea'],
+                zombiesPerWave: 15 + i * 5
+            })),
+            'roof': Array.from({ length: 10 }, (_, i) => ({
+                id: `5-${i + 1}`,
+                waves: i < 5 ? 2 : 3,
+                zombieTypes: ['zombie', 'conehead', 'buckethead', 'football', 'brickhead', 'blackfootball'],
+                zombiesPerWave: 20 + i * 5
+            })),
+            'final': [
+                {
+                    id: '6-1',
+                    waves: 1,
+                    zombieTypes: ['zomboss'],
+                    zombiesPerWave: 1
+                }
+            ]
         };
 
         const objects = {
@@ -364,16 +571,178 @@
                 desc: "Snow Peas fire frozen peas that damage and slow the enemy.",
                 flavor: "People tell Snow Pea he's 'cool'. He just tells them to 'chill out'.",
                 stats: "Damage: Normal<br>Special: Slows Zombies"
+            },
+            {
+                id: 'repeater', name: 'Repeater', cost: 200, color: '#388e3c',
+                desc: "Repeater fires two peas at a time.",
+                flavor: "Repeater provides double the firepower.",
+                stats: "Damage: 2x Normal<br>Recharge: Fast"
+            },
+            {
+                id: 'threepeater', name: 'Threepeater', cost: 325, color: '#1b5e20',
+                desc: "Threepeater shoots peas in three lanes.",
+                flavor: "Threepeater likes reading, skiing, and playing solitaire.",
+                stats: "Damage: Normal x3<br>Range: 3 Lanes"
+            },
+            {
+                id: 'chomper', name: 'Chomper', cost: 150, color: '#7b1fa2',
+                desc: "Chomper devours a zombie whole, but is vulnerable while chewing.",
+                flavor: "Chomper could eat a horse. He doesn't, though.",
+                stats: "Damage: Massive<br>Recharge: Fast"
+            },
+            {
+                id: 'lilypad', name: 'Lily Pad', cost: 25, color: '#4caf50',
+                desc: "Lily Pads let you plant non-aquatic plants on water.",
+                flavor: "Lily Pad never complains. She likes the water.",
+                stats: "Usage: On Water<br>Recharge: Fast"
+            },
+            {
+                id: 'torchwood', name: 'Torchwood', cost: 175, color: '#ff9800',
+                desc: "Torchwoods turn peas that pass through them into fireballs.",
+                flavor: "He's just happy to be helpful. And hot.",
+                stats: "Damage: Doubles Pea Damage<br>Special: Removes Ice Effect"
+            },
+            {
+                id: 'plasmawood', name: 'Plasmawood', cost: 250, color: '#2196f3',
+                desc: "Plasmawoods turn peas into blue plasma fireballs.",
+                flavor: "Science! Or maybe just very hot magic.",
+                stats: "Damage: 3x Pea Damage<br>Special: Area Damage"
+            },
+            {
+                id: 'gatlingpea', name: 'Gatling Pea', cost: 250, color: '#1b5e20',
+                desc: "Gatling Peas shoot four peas at once.",
+                flavor: "His parents were very protective. He's just carrying on the tradition.",
+                stats: "Damage: 4x Normal<br>Recharge: Slow"
+            },
+            {
+                id: 'puffshroom', name: 'Puff-shroom', cost: 0, color: '#ce93d8',
+                desc: "Short-range mushrooms that fire spores. Free!", stats: "Range: Short<br>Recharge: Fast"
+            },
+            {
+                id: 'sunshroom', name: 'Sun-shroom', cost: 25, color: '#fdd835',
+                desc: "Gives small sun at first, then grows to give normal sun.", stats: "Sun: Small/Normal<br>Recharge: Fast"
+            },
+            {
+                id: 'fumeshroom', name: 'Fume-shroom', cost: 75, color: '#9c27b0',
+                desc: "Shoots fumes that pass through screen doors and hit all zombies in range.", stats: "Damage: Normal (Pierce)<br>Recharge: Fast"
+            },
+            {
+                id: 'gravebuster', name: 'Grave Buster', cost: 50, color: '#4e342e',
+                desc: "Consume graves to stop zombies from rising.", stats: "Usage: On Grave<br>Recharge: Fast"
+            },
+            {
+                id: 'hypnoshroom', name: 'Hypno-shroom', cost: 75, color: '#ea80fc',
+                desc: "When eaten, the zombie will turn around and fight for you.", stats: "Usage: Single Use<br>Recharge: Slow"
+            },
+            {
+                id: 'scaredyshroom', name: 'Scaredy-shroom', cost: 25, color: '#ba68c8',
+                desc: "Long-range shooter that hides when zombies are close.", stats: "Range: Long<br>Recharge: Fast"
+            },
+            {
+                id: 'iceshroom', name: 'Ice-shroom', cost: 75, color: '#81d4fa',
+                desc: "Freezes all zombies on screen.", stats: "Usage: Single Use<br>Recharge: Very Slow"
+            },
+            {
+                id: 'doomshroom', name: 'Doom-shroom', cost: 125, color: '#212121',
+                desc: "Massive explosion that leaves a crater.", stats: "Range: Massive<br>Recharge: Very Slow"
+            },
+            {
+                id: 'squash', name: 'Squash', cost: 50, color: '#8bc34a',
+                desc: "Smashes the first zombie that comes near it.", stats: "Usage: Single Use<br>Recharge: Slow"
+            },
+            {
+                id: 'tanglekelp', name: 'Tangle Kelp', cost: 25, color: '#004d40',
+                desc: "Pull zombies underwater.", stats: "Usage: In Water<br>Recharge: Slow"
+            },
+            {
+                id: 'jalapeno', name: 'Jalapeno', cost: 125, color: '#d32f2f',
+                desc: "Destroys an entire lane of zombies.", stats: "Usage: Entire Lane<br>Recharge: Very Slow"
+            },
+            {
+                id: 'spikeweed', name: 'Spikeweed', cost: 100, color: '#33691e',
+                desc: "Popping tires and hurting zombies that walk over it.", stats: "Damage: Ground<br>Recharge: Fast"
+            },
+            {
+                id: 'tallnut', name: 'Tall-nut', cost: 125, color: '#5d4037',
+                desc: "Heavy duty wall-nut that cannot be leapt over.", stats: "Toughness: Very High<br>Recharge: Slow"
+            },
+            {
+                id: 'seashroom', name: 'Sea-shroom', cost: 0, color: '#4fc3f7',
+                desc: "Water-based short-range shooter. Free!", stats: "Usage: In Water<br>Recharge: Fast"
+            },
+            {
+                id: 'plantern', name: 'Plantern', cost: 25, color: '#fbc02d',
+                desc: "Illuminates an area, seeing through fog.", stats: "Effect: Clear Fog<br>Recharge: Slow"
+            },
+            {
+                id: 'cactus', name: 'Cactus', cost: 125, color: '#1b5e20',
+                desc: "Shoots spikes that can pop balloons.", stats: "Range: Normal/Air<br>Recharge: Fast"
+            },
+            {
+                id: 'blover', name: 'Blover', cost: 100, color: '#a5d6a7',
+                desc: "Blows away all balloons and fog.", stats: "Usage: Single Use<br>Recharge: Fast"
+            },
+            {
+                id: 'splitpea', name: 'Split Pea', cost: 125, color: '#4caf50',
+                desc: "Shoots peas forward and backward.", stats: "Range: Both Ways<br>Recharge: Fast"
+            },
+            {
+                id: 'starfruit', name: 'Starfruit', cost: 125, color: '#ffeb3b',
+                desc: "Shoots stars in five directions.", stats: "Range: 5 Directions<br>Recharge: Fast"
+            },
+            {
+                id: 'pumpkin', name: 'Pumpkin', cost: 125, color: '#fb8c00',
+                desc: "Protects plants within its shell.", stats: "Toughness: High<br>Recharge: Slow"
+            },
+            {
+                id: 'magnetshroom', name: 'Magnet-shroom', cost: 100, color: '#546e7a',
+                desc: "Removes helmets and other metal objects from zombies.", stats: "Effect: Magnetism<br>Recharge: Slow"
+            },
+            {
+                id: 'cabbagepult', name: 'Cabbage-pult', cost: 100, color: '#81c784',
+                desc: "Lobs cabbages at zombies.", stats: "Range: Lobbed<br>Recharge: Fast"
+            },
+            {
+                id: 'flowerpot', name: 'Flower Pot', cost: 25, color: '#d84315',
+                desc: "Allows you to plant on the roof.", stats: "Usage: Roof<br>Recharge: Fast"
+            },
+            {
+                id: 'kernelpult', name: 'Kernel-pult', cost: 100, color: '#fff176',
+                desc: "Lobs corn and butter. Butter stuns zombies.", stats: "Effect: Stun<br>Recharge: Fast"
+            },
+            {
+                id: 'coffeebean', name: 'Coffee Bean', cost: 75, color: '#4e342e',
+                desc: "Wakes up mushrooms during the day.", stats: "Usage: On Mushroom<br>Recharge: Fast"
+            },
+            {
+                id: 'garlic', name: 'Garlic', cost: 50, color: '#eceff1',
+                desc: "Redirects zombies into other lanes.", stats: "Effect: Redirect<br>Recharge: Fast"
+            },
+            {
+                id: 'umbrella_leaf', name: 'Umbrella Leaf', cost: 50, color: '#43a047',
+                desc: "Protects nearby plants from bungees and basketballs.", stats: "Buff: Protective<br>Recharge: Fast"
+            },
+            {
+                id: 'marigold', name: 'Marigold', cost: 50, color: '#fff9c4',
+                desc: "Gives you silver and gold coins.", stats: "Usage: Income<br>Recharge: Slow"
+            },
+            {
+                id: 'melonpult', name: 'Melon-pult', cost: 300, color: '#2e7d32',
+                desc: "Does heavy damage to groups of zombies.", stats: "Damage: Heavy Splash<br>Recharge: Fast"
+            },
+            {
+                id: 'twin_sunflower', name: 'Twin Sunflower', cost: 150, color: '#fbc02d',
+                desc: "Gives double the sun of a normal sunflower.", stats: "Sun: 50<br>Recharge: Slow"
             }
         ];
 
         const ALL_ZOMBIES = [
-            {
-                id: 'zombie', name: 'Regular Zombie', color: '#5d4037',
-                desc: "This zombie loves brains. Inventive, isn't he?",
-                flavor: "He has a job application for 'Brain Eater' but he forgot how to write.",
-                stats: "Toughness: Low<br>Speed: Basic"
-            }
+            { id: 'zombie', name: 'Zombie', desc: "Regular Zombie", stats: "Toughness: Low" },
+            { id: 'conehead', name: 'Conehead', desc: "Conehead Zombie", stats: "Toughness: Medium; HP: 560" },
+            { id: 'buckethead', name: 'Buckethead', desc: "Buckethead Zombie", stats: "Toughness: High; HP: 1100" },
+            { id: 'brickhead', name: 'Brickhead', desc: "Brickhead Zombie", stats: "Toughness: Very High; HP: 2400" },
+            { id: 'football', name: 'Football', desc: "Football Zombie", stats: "Toughness: High; Speed: Fast" },
+            { id: 'blackfootball', name: 'Giga Football', desc: "Black Football Zombie", stats: "Toughness: Extremely High; Speed: Fast" }
         ];
 
         let selectedDeck = ['peashooter', 'sunflower', 'wallnut']; // Default
@@ -618,8 +987,133 @@
             mouth.rotation.z = Math.PI;
             mouth.position.set(0, -0.2, 0.3);
 
-            faceGroup.add(petalRing, face, lEye, rEye, mouth);
+            faceGroup.add(face, petalRing, lEye, rEye, mouth);
             g.add(stem, faceGroup);
+            return g;
+        }
+
+        // --- NEW PLANT GRAPHICS ---
+        function createLilyPad() {
+            const g = new THREE.Group();
+            const mat = new THREE.MeshStandardMaterial({ color: 0x4caf50 });
+            // Flat leaf details
+            const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.1, 8), mat);
+            pad.scale.set(1, 1, 0.8);
+            pad.position.y = 0.5; // Surface
+            g.add(pad);
+            return g;
+        }
+
+        function createRepeater() {
+            // Like Peashooter but 2 heads? Or just visual hint.
+            // Let's make it look aggressive: Darker green, mohawk leaf?
+            const g = createPeashooter(); // Recycle base
+            // Visual diff: 2 leaves on back
+            const backLeaf = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1, 4), new THREE.MeshStandardMaterial({ color: 0x388e3c }));
+            backLeaf.rotation.x = -Math.PI / 2;
+            backLeaf.position.set(0, 3.5, -1.2);
+            g.add(backLeaf);
+            return g;
+        }
+
+        function createThreepeater() {
+            const g = new THREE.Group();
+            // 3 Heads
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 3), new THREE.MeshStandardMaterial({ color: 0x2e7d32 }));
+            stem.position.y = 1.5;
+            g.add(stem);
+
+            // Heads
+            const makeHead = (offset) => {
+                const h = createHeadGeo(0x4caf50);
+                h.scale.setScalar(0.8);
+                h.position.set(offset, 0, 0);
+                h.position.y = -0.5; // adjust relative
+                return h;
+            };
+
+            const h1 = makeHead(0);
+            const h2 = makeHead(-1.2); h2.rotation.y = 0.2;
+            const h3 = makeHead(1.2); h3.rotation.y = -0.2;
+
+            // Group heads on top
+            const top = new THREE.Group();
+            top.position.y = 3;
+            top.add(h1, h2, h3);
+            g.add(top);
+
+            return g;
+        }
+
+        function createChomper() {
+            const g = new THREE.Group();
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 2), new THREE.MeshStandardMaterial({ color: 0x4a148c }));
+            stem.position.y = 1;
+            g.add(stem);
+
+            // Head
+            const head = new THREE.Mesh(new THREE.SphereGeometry(1.5, 16, 16, 0, Math.PI * 2, 0, Math.PI), new THREE.MeshStandardMaterial({ color: 0x7b1fa2 })); // Bowl shape
+            head.scale.set(1, 1.5, 1);
+            head.rotation.x = Math.PI;
+            head.position.y = 4;
+            g.add(head);
+
+            // Lips
+            const lips = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.2, 8, 16), new THREE.MeshStandardMaterial({ color: 0xad1457 }));
+            lips.rotation.x = Math.PI / 2;
+            lips.position.y = 4;
+            g.add(lips);
+
+            // Teeth
+            for (let i = 0; i < 8; i++) {
+                const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+                const a = (i / 8) * Math.PI * 2;
+                tooth.position.set(Math.cos(a) * 1.4, 4.4, Math.sin(a) * 1.4);
+                tooth.rotation.x = Math.PI;
+                g.add(tooth);
+            }
+
+            return g;
+        }
+
+        function createMushroom(color, isCap = true) {
+            const g = new THREE.Group();
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.5, 1.5), new THREE.MeshStandardMaterial({ color: 0xfff9c4 }));
+            stem.position.y = 0.75;
+            g.add(stem);
+            if (isCap) {
+                const cap = new THREE.Mesh(new THREE.SphereGeometry(1.2, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color }));
+                cap.position.y = 1.5;
+                g.add(cap);
+            }
+            return g;
+        }
+
+        function createCatapult(color) {
+            const g = new THREE.Group();
+            const base = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.5, 2), new THREE.MeshStandardMaterial({ color: 0x5d4037 }));
+            base.position.y = 0.25;
+            g.add(base);
+            const arm = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3, 0.3), new THREE.MeshStandardMaterial({ color: 0x795548 }));
+            arm.position.set(0, 1.5, -0.5);
+            arm.rotation.x = -Math.PI / 4;
+            g.add(arm);
+            const bucket = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color }));
+            bucket.position.set(0, 3, -1);
+            bucket.rotation.x = Math.PI;
+            g.add(bucket);
+            return g;
+        }
+
+        function createSquash() {
+            const g = new THREE.Group();
+            const body = new THREE.Mesh(new THREE.SphereGeometry(1.2, 16, 16), new THREE.MeshStandardMaterial({ color: 0x8bc34a }));
+            body.scale.set(1, 1.5, 0.8);
+            body.position.y = 1.2;
+            g.add(body);
+            const eyes = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.2, 0.2), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+            eyes.position.set(0, 2, 0.8);
+            g.add(eyes);
             return g;
         }
 
@@ -681,85 +1175,272 @@
             return g;
         }
 
-        function createZombie() {
+        function createTorchwood() {
+            const g = new THREE.Group();
+            // Trunk
+            const trunk = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3, 1.5), new THREE.MeshStandardMaterial({ color: 0x5d4037 }));
+            trunk.position.y = 1.5;
+            g.add(trunk);
+
+            // Fire Effect
+            const fire = new THREE.Mesh(new THREE.SphereGeometry(1.2, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff9800 }));
+            fire.scale.set(1, 1.5, 1);
+            fire.position.y = 3.5;
+            g.add(fire);
+
+            // Core Glow
+            const core = new THREE.Mesh(new THREE.SphereGeometry(0.8, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffeb3b }));
+            core.position.y = 3.5;
+            g.add(core);
+
+            return g;
+        }
+
+        function createPlasmawood() {
+            const g = new THREE.Group();
+            // Trunk
+            const trunk = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3, 1.5), new THREE.MeshStandardMaterial({ color: 0x37474f }));
+            trunk.position.y = 1.5;
+            g.add(trunk);
+
+            // Plasma Effect
+            const plasma = new THREE.Mesh(new THREE.SphereGeometry(1.3, 8, 8), new THREE.MeshBasicMaterial({ color: 0x03a9f4, transparent: true, opacity: 0.8 }));
+            plasma.scale.set(1, 1.6, 1);
+            plasma.position.y = 3.5;
+            g.add(plasma);
+
+            // White Core
+            const core = new THREE.Mesh(new THREE.SphereGeometry(0.9, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+            core.position.y = 3.5;
+            g.add(core);
+
+            return g;
+        }
+
+        function createGatlingPea() {
+            const g = createPeashooter(); // Recycle base
+
+            // Military Helmet
+            const helmet = new THREE.Mesh(new THREE.SphereGeometry(1.2, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1b5e20 }));
+            helmet.position.set(0, 3.8, 0.2);
+            g.add(helmet);
+
+            // 4 Nozzles
+            const head = g.children.find(c => c.name === 'faceGroup'); // Face group contains the head parts
+            if (head) {
+                const mat = new THREE.MeshStandardMaterial({ color: 0x2e7d32 });
+                for (let i = 0; i < 4; i++) {
+                    const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1), mat);
+                    nozzle.rotation.x = Math.PI / 2;
+                    const angle = (i / 4) * Math.PI * 2;
+                    nozzle.position.set(Math.cos(angle) * 0.4, Math.sin(angle) * 0.4, 1.2);
+                    head.add(nozzle);
+                }
+            }
+            return g;
+        }
+
+        function createZomboss() {
+            const g = new THREE.Group();
+            const ironMat = new THREE.MeshStandardMaterial({ color: 0x424242, metalness: 0.8, roughness: 0.2 });
+            const greenMat = new THREE.MeshStandardMaterial({ color: 0x7cb342 });
+            const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffff00 });
+            const silverMat = new THREE.MeshStandardMaterial({ color: 0x90a4ae, metalness: 1 });
+            const blueMat = new THREE.MeshStandardMaterial({ color: 0x1a237e });
+
+            // Legs (Blue)
+            const lLeg = new THREE.Mesh(new THREE.BoxGeometry(5, 12, 5), blueMat);
+            lLeg.position.set(-6, 6, 0);
+            const rLeg = new THREE.Mesh(new THREE.BoxGeometry(5, 12, 5), blueMat);
+            rLeg.position.set(6, 6, 0);
+            g.add(lLeg, rLeg);
+
+            // Body (Brownish-Grey, Rounded-ish)
+            const body = new THREE.Mesh(new THREE.SphereGeometry(10, 16, 16), new THREE.MeshStandardMaterial({ color: 0x5d4037 }));
+            body.scale.set(1.2, 0.8, 1);
+            body.position.set(0, 18, 0);
+            g.add(body);
+
+            // Arms (Silver tubes + green shoulders)
+            const armJoint = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 10), silverMat);
+            const lArm = armJoint.clone();
+            lArm.position.set(-12, 20, 5); lArm.rotation.x = -Math.PI / 4;
+            const rArm = armJoint.clone();
+            rArm.position.set(12, 20, 5); rArm.rotation.x = -Math.PI / 4;
+            g.add(lArm, rArm);
+
+            // Head (Dr. Zomboss Robot Head - Green)
+            const headG = new THREE.Group();
+            headG.position.set(0, 28, 4);
+
+            const brainCase = new THREE.Mesh(new THREE.SphereGeometry(7, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2), greenMat);
+            brainCase.scale.set(1.2, 1, 1.2);
+            headG.add(brainCase);
+
+            const jaw = new THREE.Mesh(new THREE.BoxGeometry(10, 4, 8), greenMat);
+            jaw.position.y = -2;
+            headG.add(jaw);
+
+            const teeth = new THREE.Mesh(new THREE.BoxGeometry(9.5, 1, 0.5), silverMat);
+            teeth.position.set(0, -0.5, 4.1);
+            jaw.add(teeth);
+
+            // Glowing Eyes (Yellow)
+            const glowL = new THREE.Mesh(new THREE.SphereGeometry(2), eyeMat);
+            glowL.position.set(-3.5, 1, 6);
+            const glowR = new THREE.Mesh(new THREE.SphereGeometry(2), eyeMat);
+            glowR.position.set(3.5, 1, 6);
+            headG.add(glowL, glowR);
+
+            g.add(headG);
+            g.scale.set(1.5, 1.5, 1.5);
+            return g;
+        }
+
+        function createZombie(type = 'zombie') {
+            if (type === 'zomboss') return createZomboss();
             const g = new THREE.Group();
 
-            const skinMat = new THREE.MeshStandardMaterial({ color: 0x9DBB61 }); // Zombie Green
-            const coatMat = new THREE.MeshStandardMaterial({ color: 0x5D4037 }); // Brown Coat - darker
-            const pantsMat = new THREE.MeshStandardMaterial({ color: 0x3949AB }); // Blue Pants
-            const shoeMat = new THREE.MeshStandardMaterial({ color: 0x3E2723 }); // Dark Brown Shoes
+            const skinMat = new THREE.MeshStandardMaterial({ color: 0x9DBB61 }); // Green
+            const coatMat = new THREE.MeshStandardMaterial({ color: 0x5D4037 }); // Brown
+            const pantsMat = new THREE.MeshStandardMaterial({ color: 0x3949AB }); // Blue
+            const shoeMat = new THREE.MeshStandardMaterial({ color: 0x3E2723 }); // Shoe
 
-            // Left Leg
+            // Football Override
+            if (type === 'football' || type === 'blackfootball') {
+                coatMat.color.setHex(0xd32f2f); // Red Jersey
+                pantsMat.color.setHex(0xffffff); // White pants
+                if (type === 'blackfootball' || type === 'football_black') {
+                    coatMat.color.setHex(0x212121); // Black
+                    type = 'football_black'; // Ensure consistent type check locally if needed
+                }
+            }
+
+            // --- BASE ZOMBIE MESH ---
+            // Legs
             const lLeg = new THREE.Mesh(new THREE.BoxGeometry(0.9, 3, 1), pantsMat);
-            lLeg.position.set(-0.6, 1.5, 0);
-
-            // Right Leg
+            lLeg.position.set(-0.6, 1.5, 0); lLeg.name = 'lLeg';
             const rLeg = new THREE.Mesh(new THREE.BoxGeometry(0.9, 3, 1), pantsMat);
-            rLeg.position.set(0.6, 1.5, 0);
+            rLeg.position.set(0.6, 1.5, 0); rLeg.name = 'rLeg';
 
-            // Shoes
-            const lShoe = new THREE.Mesh(new THREE.BoxGeometry(1, 0.8, 2), shoeMat);
-            lShoe.position.set(-0.6, 0.4, 0.5);
-            const rShoe = new THREE.Mesh(new THREE.BoxGeometry(1, 0.8, 2), shoeMat);
-            rShoe.position.set(0.6, 0.4, 0.5);
+            const lLegG = new THREE.Group(); lLegG.name = 'lLegGroup'; lLegG.position.set(-0.6, 3, 0);
+            lLeg.position.set(0, -1.5, 0); lLegG.add(lLeg);
+            const rLegG = new THREE.Group(); rLegG.name = 'rLegGroup'; rLegG.position.set(0.6, 3, 0);
+            rLeg.position.set(0, -1.5, 0); rLegG.add(rLeg);
 
-            // Torso (Shirt)
-            const torso = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3.2, 1.2), new THREE.MeshStandardMaterial({ color: 0xD7CCC8 })); // Dirty Shirt
-            torso.position.set(0, 4.6, 0);
+            // Torso
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3.2, 1.2), coatMat);
+            torso.position.set(0, 4.6, 0); torso.name = 'torso';
 
-            // Coat (Open jacket style - Back and Sides)
-            const coatBack = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.2, 0.2), coatMat);
-            coatBack.position.set(0, 4.6, -0.6);
+            // ARMS (Added Back)
+            const lArm = new THREE.Mesh(new THREE.BoxGeometry(0.8, 3, 0.8), coatMat);
+            lArm.position.y = -1.2;
+            const lArmG = new THREE.Group(); lArmG.name = 'lArmGroup';
+            lArmG.position.set(-1.4, 5.8, 0);
+            lArmG.rotation.z = 0.3; // Idle
+            lArmG.add(lArm);
 
-            // Tie (Red)
-            const tie = new THREE.Mesh(new THREE.BoxGeometry(0.6, 2, 0.1), new THREE.MeshStandardMaterial({ color: 0xD32F2F }));
-            tie.position.set(0, 4.5, 0.65);
-            tie.rotation.z = 0.1;
+            const rArm = new THREE.Mesh(new THREE.BoxGeometry(0.8, 3, 0.8), coatMat);
+            rArm.position.y = -1.2;
+            const rArmG = new THREE.Group(); rArmG.name = 'rArmGroup';
+            rArmG.position.set(1.4, 5.8, 0);
+            rArmG.rotation.z = -0.3;
+            rArmG.add(rArm);
 
-            // Head
+            // Accessories Group (Head)
+            const headGroup = new THREE.Group();
+            headGroup.position.set(0, 7.3, 0.2); headGroup.name = 'headGroup';
             const head = new THREE.Mesh(new THREE.BoxGeometry(2, 2.2, 1.8), skinMat);
-            head.position.set(0, 7.3, 0.2); // Leaning forward slightly
+            headGroup.add(head);
+
+            // Jaw (Simple)
+            const jaw = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.6, 1.4), skinMat);
+            jaw.position.set(0, -1.2, 0.2);
+            jaw.rotation.x = 0.3;
+            headGroup.add(jaw);
 
             // Eyes
             const eyeGeo = new THREE.SphereGeometry(0.35);
             const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-            const pupilMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+            const pMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
 
-            const lEye = new THREE.Mesh(eyeGeo, eyeMat);
-            lEye.position.set(-0.5, 7.5, 1.1);
-            const lPupil = new THREE.Mesh(new THREE.SphereGeometry(0.12), pupilMat);
-            lPupil.position.set(0, 0, 0.3);
-            lEye.add(lPupil);
+            const lEye = new THREE.Mesh(eyeGeo, eyeMat); lEye.position.set(-0.5, 0.2, 0.95);
+            lEye.add(new THREE.Mesh(new THREE.SphereGeometry(0.12), pMat)).position.z = 0.3;
 
-            const rEye = new THREE.Mesh(new THREE.SphereGeometry(0.45), eyeMat); // Bigger right eye
-            rEye.position.set(0.5, 7.5, 1.1);
-            const rPupil = new THREE.Mesh(new THREE.SphereGeometry(0.15), pupilMat);
-            rPupil.position.set(0, 0, 0.4);
-            rEye.add(rPupil);
+            const rEye = new THREE.Mesh(eyeGeo, eyeMat); rEye.position.set(0.5, 0.2, 0.95);
+            rEye.add(new THREE.Mesh(new THREE.SphereGeometry(0.12), pMat)).position.z = 0.3;
 
-            // Mouth / Jaw
-            const jaw = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.6, 1.4), skinMat);
-            jaw.position.set(0, 6.2, 0.3);
+            headGroup.add(lEye, rEye);
 
-            // Arms
-            const lArm = new THREE.Mesh(new THREE.BoxGeometry(0.7, 3, 0.7), coatMat);
-            lArm.position.set(-1.6, 5.8, 0.8);
-            lArm.rotation.x = -Math.PI / 2.5; // Hosting forward
 
-            const rArm = new THREE.Mesh(new THREE.BoxGeometry(0.7, 3, 0.7), coatMat);
-            rArm.position.set(1.6, 5.8, 0.8);
-            rArm.rotation.x = -Math.PI / 2.5;
+            // --- HATS ---
+            if (type === 'conehead') {
+                const cone = new THREE.Mesh(new THREE.ConeGeometry(1.2, 2.5, 16), new THREE.MeshStandardMaterial({ color: 0xffa500 })); // Orange
+                cone.position.set(0, 1.5, 0);
+                headGroup.add(cone);
+            }
+            if (type === 'buckethead') {
+                const bucket = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.2, 1.5, 16), new THREE.MeshStandardMaterial({ color: 0x757575, metalness: 0.5 }));
+                bucket.position.set(0, 1.2, 0);
+                headGroup.add(bucket);
+            }
+            if (type === 'brickhead') {
+                // Redesign like PVZ 2 (Roman Brickhead / Moai face carved in stone)
+                const brick = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.8, 2.4), new THREE.MeshStandardMaterial({ color: 0x8d6e63 }));
+                brick.position.set(0, 1.3, 0.2);
 
-            // Hands
-            const lHand = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, 0.8), skinMat);
-            lHand.position.set(0, -1.8, 0);
-            lArm.add(lHand);
+                // Moai-like nose carved on front
+                const nose = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.2, 0.4), new THREE.MeshStandardMaterial({ color: 0x795548 }));
+                nose.position.set(0, 0, 1.3);
+                brick.add(nose);
 
-            const rHand = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, 0.8), skinMat);
-            rHand.position.set(0, -1.8, 0);
-            rArm.add(rHand);
+                // Carved eyes
+                const cEyeL = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 0.1), new THREE.MeshStandardMaterial({ color: 0x3e2723 }));
+                cEyeL.position.set(-0.6, 0.6, 1.21);
+                brick.add(cEyeL);
+                const cEyeR = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 0.1), new THREE.MeshStandardMaterial({ color: 0x3e2723 }));
+                cEyeR.position.set(0.6, 0.6, 1.21);
+                brick.add(cEyeR);
 
-            g.add(lLeg, rLeg, lShoe, rShoe, torso, coatBack, tie, head, lEye, rEye, jaw, lArm, rArm);
+                // Cracks (Simple floating planes)
+                const crackMat = new THREE.MeshBasicMaterial({ color: 0x3e2723 });
+                const crack = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.05), crackMat);
+                crack.position.set(0.5, 1.0, 1.22);
+                crack.rotation.z = 0.5;
+                brick.add(crack);
+
+                headGroup.add(brick);
+            }
+
+            if (type === 'zombotany_pea') {
+                const pHead = new THREE.Mesh(new THREE.SphereGeometry(1.2), new THREE.MeshStandardMaterial({ color: 0x4caf50 }));
+                const snout = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.4, 1), new THREE.MeshStandardMaterial({ color: 0x4caf50 }));
+                snout.rotation.x = Math.PI / 2; snout.position.z = 1.1;
+                pHead.add(snout);
+                pHead.position.y = 1;
+                headGroup.add(pHead);
+                head.visible = false; jaw.visible = false;
+            }
+            if (type === 'zombotany_wallnut') {
+                const nut = new THREE.Mesh(new THREE.SphereGeometry(1.4), new THREE.MeshStandardMaterial({ color: 0xa1887f }));
+                nut.scale.set(1, 1.2, 1);
+                nut.position.y = 0.5;
+                headGroup.add(nut);
+                head.visible = false; jaw.visible = false;
+            }
+
+            if (type === 'football' || type === 'football_black' || type === 'blackfootball') {
+                const helmet = new THREE.Mesh(new THREE.SphereGeometry(1.4, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: (type === 'football_black' || type === 'blackfootball') ? 0x212121 : 0xd32f2f }));
+                helmet.position.y = 0.5;
+                headGroup.add(helmet);
+
+                // Shoulders
+                const shoulder = new THREE.Mesh(new THREE.BoxGeometry(4, 1, 1.5), new THREE.MeshStandardMaterial({ color: (type === 'football_black' || type === 'blackfootball') ? 0x212121 : 0xd32f2f }));
+                shoulder.position.set(0, 5.5, 0);
+                g.add(shoulder);
+            }
+
+            g.add(lLegG, rLegG, torso, lArmG, rArmG, headGroup);
             return g;
         }
 
@@ -834,6 +1515,12 @@
             grave.add(joinBtn);
             objects.menuButtons.push({ mesh: joinBtn, action: 'JOIN' });
 
+            // Shop Button (Added on grave)
+            const shopBtn = new THREE.Mesh(new THREE.BoxGeometry(10, 3, 0.2), createLabel("SHOP", 512, 128, 80, "#ffd700", "#3e2723"));
+            shopBtn.position.set(0, -3, 1.1);
+            grave.add(shopBtn);
+            objects.menuButtons.push({ mesh: shopBtn, action: 'SHOP' });
+
             // 3. Wooden Sign (Welcome)
             const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 20), new THREE.MeshStandardMaterial({ color: 0x5d4037 }));
             pole.position.set(-15, 0, 0);
@@ -891,23 +1578,64 @@
             // Re-add lights
             scene.add(light);
             scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-            scene.background = new THREE.Color(0x333333);
+
+            // Background & Fog
+            if (state.levelType === 'night') {
+                scene.background = new THREE.Color(0x1a1a2e);
+                scene.fog = new THREE.Fog(0x1a1a2e, 20, 100);
+            } else if (state.levelType === 'pool') {
+                scene.background = new THREE.Color(0x87CEEB);
+                scene.fog = null;
+            } else if (state.levelType === 'fog') {
+                scene.background = new THREE.Color(0x455a64);
+                scene.fog = new THREE.Fog(0x455a64, 10, 50); // Thicker fog
+            } else if (state.levelType === 'roof') {
+                scene.background = new THREE.Color(0x87CEEB);
+                scene.fog = null;
+            } else if (state.levelType === 'final') {
+                scene.background = new THREE.Color(0x212121);
+                scene.fog = new THREE.Fog(0x000000, 30, 150);
+            } else {
+                scene.background = new THREE.Color(0x87CEEB);
+                scene.fog = null;
+            }
             scene.add(selector);
 
             // Re-create Grid
             const tileGeo = new THREE.BoxGeometry(CONFIG.TILE_SIZE - 0.5, 1, CONFIG.TILE_SIZE - 0.5);
-            const matLight = new THREE.MeshStandardMaterial({ color: 0x81C784 });
-            const matDark = new THREE.MeshStandardMaterial({ color: 0x66BB6A });
+            const matGrassLight = new THREE.MeshStandardMaterial({ color: 0x81C784 });
+            const matGrassDark = new THREE.MeshStandardMaterial({ color: 0x66BB6A });
+            const matWater = new THREE.MeshStandardMaterial({ color: 0x29b6f6, transparent: true, opacity: 0.8 });
+            const matRoofLight = new THREE.MeshStandardMaterial({ color: 0xbf360c });
+            const matRoofDark = new THREE.MeshStandardMaterial({ color: 0xd84315 });
 
             for (let x = 0; x < CONFIG.GRID_W; x++) {
                 for (let z = 0; z < CONFIG.GRID_H; z++) {
                     const isDark = (x + z) % 2 === 0;
-                    const tile = new THREE.Mesh(tileGeo, isDark ? matDark : matLight);
+
+                    let isWater = false;
+                    if (state.levelType === 'pool' && (z === 2 || z === 3)) isWater = true;
+                    if (state.levelType === 'fog' && (z === 2 || z === 3)) isWater = true; // Fog levels also have pool 
+
+                    let mat = (isDark ? matGrassDark : matGrassLight);
+                    if (isWater) mat = matWater;
+                    if (state.levelType === 'roof' || state.levelType === 'final') mat = (isDark ? matRoofDark : matRoofLight);
+
+                    const tile = new THREE.Mesh(tileGeo, mat);
                     const px = (x - CONFIG.GRID_W / 2 + 0.5) * CONFIG.TILE_SIZE;
                     const pz = (z - CONFIG.GRID_H / 2 + 0.5) * CONFIG.TILE_SIZE;
-                    tile.position.set(px, -0.5, pz);
-                    tile.userData = { isTile: true, gx: x, gz: z };
+
+                    tile.position.set(px, isWater ? -2 : -0.5, pz);
+                    tile.userData = { isTile: true, gx: x, gz: z, isWater };
                     tile.receiveShadow = true;
+
+                    if (isWater) {
+                        const surface = new THREE.Mesh(new THREE.PlaneGeometry(CONFIG.TILE_SIZE, CONFIG.TILE_SIZE), matWater);
+                        surface.rotation.x = -Math.PI / 2;
+                        surface.position.y = 0.5;
+                        tile.add(surface);
+                    }
+
                     scene.add(tile);
                     objects.tiles.push(tile);
                 }
@@ -921,14 +1649,86 @@
         // --- GAME LOGIC ---
 
         function showLevelSelect() {
-            // If we are in MENU 3D mode, hitting Adventure triggers this
             document.getElementById('level-select-screen').classList.remove('hidden');
-            document.getElementById('nickname').style.display = 'none'; // Hide the 3D overlay input
+            document.getElementById('world-select-container').classList.remove('hidden');
+            document.getElementById('level-number-container').classList.add('hidden');
+            document.getElementById('nickname').style.display = 'none';
         }
 
         function hideLevelSelect() {
             document.getElementById('level-select-screen').classList.add('hidden');
-            document.getElementById('nickname').style.display = 'block'; // Show input again
+            document.getElementById('nickname').style.display = 'block';
+        }
+
+        function showLevelNumbers(type) {
+            state.levelType = type;
+            document.getElementById('world-select-container').classList.add('hidden');
+            document.getElementById('level-number-container').classList.remove('hidden');
+            document.getElementById('level-number-title').innerText = type.toUpperCase() + " LEVELS";
+
+            const grid = document.getElementById('level-grid');
+            grid.innerHTML = '';
+
+            const levels = LEVEL_DATA[type];
+            levels.forEach(lvl => {
+                const btn = document.createElement('button');
+                btn.innerText = lvl.id;
+                btn.style.padding = '15px';
+                btn.style.background = '#4caf50';
+                btn.style.color = 'white';
+                btn.style.border = '2px solid #1b5e20';
+                btn.style.cursor = 'pointer';
+                btn.onclick = () => selectSpecificLevel(lvl);
+                grid.appendChild(btn);
+            });
+        }
+
+        function backToWorldSelect() {
+            document.getElementById('world-select-container').classList.remove('hidden');
+            document.getElementById('level-number-container').classList.add('hidden');
+        }
+
+        function selectSpecificLevel(lvl) {
+            state.levelId = lvl.id;
+            state.totalWaves = lvl.waves;
+            state.currentWave = 0;
+            state.levelComplete = false;
+            hideLevelSelect();
+            showSeedChooser();
+        }
+
+        // --- SHOP LOGIC ---
+        function showShop() {
+            document.getElementById('shop-screen').classList.remove('hidden');
+            document.getElementById('shop-coins').innerText = state.coins;
+            document.getElementById('slot-price').innerText = state.unlockedSlots * 500;
+            playMusic('bgm-menu');
+        }
+
+        function hideShop() {
+            document.getElementById('shop-screen').classList.add('hidden');
+        }
+
+        function buyUpgrade(item) {
+            if (item === 'slot') {
+                const price = state.unlockedSlots * 500;
+                if (state.unlockedSlots >= 12) { alert("Max slots reached!"); return; }
+                if (state.coins >= price) {
+                    state.coins -= price;
+                    state.unlockedSlots++;
+                    alert(`Unlocked ${state.unlockedSlots}th slot!`);
+                } else { alert("Not enough coins!"); }
+            } else if (item.startsWith('minigame_')) {
+                const price = item === 'minigame_bowling' ? 1000 : 1500;
+                if (state.unlockedMinigames.includes(item)) { alert("Already unlocked!"); return; }
+                if (state.coins >= price) {
+                    state.coins -= price;
+                    state.unlockedMinigames.push(item);
+                    alert("Mini-game unlocked!");
+                } else { alert("Not enough coins!"); }
+            }
+            document.getElementById('shop-coins').innerText = state.coins;
+            document.getElementById('slot-price').innerText = state.unlockedSlots * 500;
         }
 
         // --- ALMANAC LOGIC ---
@@ -936,11 +1736,13 @@
             document.getElementById('almanac-screen').classList.remove('hidden');
             document.getElementById('nickname').style.display = 'none';
             switchAlmanacTab('plants');
+            playMusic('bgm-menu');
         }
 
         function hideAlmanac() {
             document.getElementById('almanac-screen').classList.add('hidden');
             document.getElementById('nickname').style.display = 'block';
+            // Stop music? Or keep menu loops
         }
 
         function switchAlmanacTab(tab) {
@@ -979,14 +1781,42 @@
             `;
         }
 
+        // --- MUSIC MANAGER ---
+        function playMusic(trackId) {
+            ['bgm-menu', 'bgm-day', 'bgm-night', 'bgm-pool'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    if (id === trackId) {
+                        el.currentTime = 0;
+                        el.play().catch(e => console.log("Audio play blocked:", e));
+                    } else {
+                        el.pause();
+                    }
+                }
+            });
+        }
+
+        // --- LEVEL LOGIC ---
         function selectLevel(lvl) {
-            if (lvl === 'night') {
-                // Settings applied in createWorld later
-            }
+            state.levelType = lvl;
             // Go to Seeds
             document.getElementById('level-select-screen').classList.add('hidden');
             showSeedChooser();
         }
+
+        // Modified startGame is lower down, I need to check where it is. It was around 1091 (Edit 351).
+        // I will just add the helper here and update selectLevel.
+        // I need to update startGame separately as it's separate block. 
+        // Wait, I can do multiple Replacements if I am careful.
+
+        // Actually, let's just do selectLevel here and clean up.
+        // Wait, selectLevel logic for Background Color was inside startGame or createWorld?
+        // createWorld handles tiles.
+        // Background color was set in createWorld too?
+        // Let's check createWorld again in Edit 348.
+        // createWorld sets `scene.background = new THREE.Color(0x333333);` at line 924.
+        // I need to make createWorld respect state.levelType for background too.
+
 
         // --- SEED CHOOSER LOGIC ---
         function showSeedChooser() {
@@ -999,7 +1829,8 @@
             if (selectedDeck.includes(id)) {
                 selectedDeck = selectedDeck.filter(x => x !== id);
             } else {
-                if (selectedDeck.length < 6) selectedDeck.push(id);
+                if (selectedDeck.length < state.unlockedSlots) selectedDeck.push(id);
+                else alert(`You only have ${state.unlockedSlots} slots! Buy more in the Shop.`);
             }
             renderSeedView();
         }
@@ -1040,6 +1871,12 @@
             state.scene = 'GAME'; // Switch mode
             createWorld(); // Build Game Scene
 
+            // Play Music
+            if (state.levelType === 'day') playMusic('bgm-day');
+            else if (state.levelType === 'night') playMusic('bgm-night');
+            else if (state.levelType === 'pool') playMusic('bgm-pool');
+            else playMusic('bgm-day');
+
             // UI Cleanup
             document.getElementById('nickname').style.display = 'none';
             document.querySelectorAll('.center-menu').forEach(el => el.classList.add('hidden'));
@@ -1057,7 +1894,18 @@
             document.querySelector(`.plant-card[data-type="${activeTool}"]`).classList.add('selected');
 
             document.getElementById('game-controls').classList.remove('hidden');
-            document.getElementById('debug-msg').innerText = "Game Active";
+
+            // Initial Wave Setup
+            const currentLvl = LEVEL_DATA[state.levelType].find(l => l.id === state.levelId);
+            state.zombiesToSpawn = currentLvl.zombiesPerWave;
+            state.currentWave = 0;
+            state.levelComplete = false;
+
+            // Show Start Button Overlay
+            document.getElementById('start-wave-btn').classList.remove('hidden');
+            state.waveStarted = false;
+
+            document.getElementById('debug-msg').innerText = "Game Active - Level " + state.levelId;
 
             state.isHost = asHost;
             const myNameVal = document.getElementById('nickname').value || "Player";
@@ -1167,6 +2015,7 @@
                     if (btn.action === 'HOST') showLevelSelect();
                     if (btn.action === 'JOIN') startGame(false); // Triggers prompt
                     if (btn.action === 'ALMANAC') showAlmanac();
+                    if (btn.action === 'SHOP') showShop();
                 }
                 return;
             }
@@ -1199,25 +2048,46 @@
         // --- HOST ACTIONS ---
         function attemptPlace(type, gx, gz) {
             // Validate Logic
-            const cost = {
-                'peashooter': 100, 'sunflower': 50, 'wallnut': 50,
-                'snowpea': 175, 'potatomine': 25
-            }[type];
+            const plantData = ALL_PLANTS.find(p => p.id === type);
+            if (!plantData) return;
+            const cost = plantData.cost;
 
             if (state.sun < cost) {
                 console.log("Not enough sun");
-                return; // Fail
+                return;
             }
-            if (state.plants.find(p => p.gx === gx && p.gz === gz)) {
-                console.log("Occupied");
-                return; // Fail
+
+            const plantsOnTile = state.plants.filter(p => p.gx === gx && p.gz === gz);
+            const isWater = state.levelType === 'pool' && (gz === 2 || gz === 3);
+
+            if (isWater) {
+                if (type === 'lilypad') {
+                    if (plantsOnTile.length > 0) return;
+                } else {
+                    const hasLily = plantsOnTile.some(p => p.type === 'lilypad');
+                    if (!hasLily) return;
+                    const hasTop = plantsOnTile.some(p => p.type !== 'lilypad');
+                    if (hasTop) return;
+                }
+            } else {
+                if (type === 'lilypad') return;
+                if (plantsOnTile.length > 0) return;
             }
 
             // HP Values
             const hp = {
-                'peashooter': 100, 'sunflower': 50, 'wallnut': 400,
-                'snowpea': 150, 'potatomine': 50
-            }[type];
+                'peashooter': 100, 'sunflower': 100, 'wallnut': 4000,
+                'snowpea': 150, 'potatomine': 50, 'repeater': 150,
+                'threepeater': 200, 'chomper': 150, 'lilypad': 50,
+                'torchwood': 300, 'plasmawood': 400, 'gatlingpea': 200,
+                'tallnut': 8000, 'puffshroom': 50, 'sunshroom': 50,
+                'fumeshroom': 100, 'scaredyshroom': 50, 'iceshroom': 50,
+                'doomshroom': 50, 'squash': 100, 'jalapeno': 50,
+                'spikeweed': 100, 'seashroom': 50, 'cactus': 150,
+                'splitpea': 150, 'starfruit': 150, 'pumpkin': 4000,
+                'cabbagepult': 100, 'kernelpult': 100, 'melonpult': 150,
+                'twin_sunflower': 150
+            }[type] || 100;
 
             // Success
             state.sun -= cost;
@@ -1250,16 +2120,40 @@
                     zombies: state.zombies,
                     suns: state.suns,
                     sun: state.sun,
-                    score: state.score
+                    score: state.score,
+                    waveStarted: state.waveStarted,
+                    levelComplete: state.levelComplete,
+                    currentWave: state.currentWave,
+                    totalWaves: state.totalWaves,
+                    levelId: state.levelId
                 }
             };
             connections.forEach(c => c.send(d));
+        }
+
+        function startWaveAction() {
+            if (state.isHost) {
+                state.waveStarted = true;
+                document.getElementById('start-wave-btn').classList.add('hidden');
+                broadcastState();
+            }
         }
 
         // --- VISUALS ---
         function updateHUD() {
             document.getElementById('sun-display').innerText = Math.floor(state.sun);
             document.getElementById('score-display').innerText = state.score;
+
+            // Boss HP logic
+            const boss = state.zombies.find(z => z.type === 'zomboss');
+            const bossCont = document.getElementById('boss-hp-container');
+            if (boss) {
+                bossCont.classList.remove('hidden');
+                const pct = (boss.hp / boss.maxHp) * 100;
+                document.getElementById('boss-hp-fill').style.width = Math.max(0, pct) + '%';
+            } else {
+                bossCont.classList.add('hidden');
+            }
 
             // Update Player List
             const ul = document.getElementById('players-ul');
@@ -1284,19 +2178,60 @@
 
         function gameLoop(time) {
             requestAnimationFrame(gameLoop);
-            const dt = (time - lastTime) / 1000;
+            let dt = (time - lastTime) / 1000;
             lastTime = time;
 
+            dt *= (state.timeScale || 1); // Apply Game Speed
+
             // Host Game Logic
-            spawnTimer += dt;
-            if (spawnTimer > 4) {
-                state.zombies.push({
-                    id: Math.random().toString(),
-                    x: 50, // Right side
-                    z: (Math.floor(Math.random() * CONFIG.GRID_H) - CONFIG.GRID_H / 2 + 0.5) * CONFIG.TILE_SIZE,
-                    hp: 100
-                });
-                spawnTimer = 0;
+            if (state.waveStarted && !state.levelComplete) {
+                const currentLvl = LEVEL_DATA[state.levelType].find(l => l.id === state.levelId);
+
+                spawnTimer += dt;
+
+                // Spawning Logic
+                if (state.zombiesToSpawn > 0 && spawnTimer > 3) {
+                    const types = currentLvl.zombieTypes;
+                    const type = types[Math.floor(Math.random() * types.length)];
+
+                    // Stats based on type
+                    let hp = 200;
+                    if (type === 'conehead') hp = 430;
+                    else if (type === 'buckethead') hp = 110;
+                    else if (type === 'football') hp = 1670;
+                    else if (type === 'brickhead') hp = 2470;
+                    else if (type === 'blackfootball' || type === 'football_black') hp = 3000;
+                    else if (type === 'zomboss') hp = 40000;
+
+                    state.zombies.push({
+                        id: Math.random().toString(),
+                        type: type,
+                        x: 60, // Start slightly further back
+                        z: type === 'zomboss' ? 0 : (Math.floor(Math.random() * CONFIG.GRID_H) - CONFIG.GRID_H / 2 + 0.5) * CONFIG.TILE_SIZE,
+                        hp: hp,
+                        maxHp: hp,
+                        speed: type === 'zomboss' ? 2 : ((type === 'football' || type === 'blackfootball' || type === 'football_black') ? 8 : 5),
+                        frozen: false
+                    });
+
+                    state.zombiesToSpawn--;
+                    spawnTimer = 0;
+                }
+
+                // Wave/Level progression
+                if (state.zombiesToSpawn === 0 && state.zombies.length === 0) {
+                    if (state.currentWave < state.totalWaves - 1) {
+                        // Start Next Wave
+                        state.currentWave++;
+                        state.zombiesToSpawn = currentLvl.zombiesPerWave;
+                        spawnTimer = -2; // Wait before next wave
+                    } else {
+                        // Level Complete
+                        state.levelComplete = true;
+                        document.getElementById('level-complete-screen').classList.remove('hidden');
+                        broadcastState();
+                    }
+                }
             }
 
             sunTimer += dt;
@@ -1317,39 +2252,103 @@
                 const pz = (p.gz - CONFIG.GRID_H / 2 + 0.5) * CONFIG.TILE_SIZE;
                 const px = (p.gx - CONFIG.GRID_W / 2 + 0.5) * CONFIG.TILE_SIZE;
 
+                // CHOMPER
+                if (p.type === 'chomper') {
+                    if (!p.eating) {
+                        // Find zombie close in front (melee)
+                        const target = state.zombies.find(z => Math.abs(z.z - pz) < 1 && z.x > px && z.x < px + 3.5);
+                        if (target) {
+                            target.hp = -999; // Instakill
+                            p.eating = true;
+                            p.cooldownEnd = time + 42000; // 42s chew time
+                        }
+                    } else {
+                        if (time > p.cooldownEnd) p.eating = false;
+                    }
+                    return;
+                }
+
                 if (p.type === 'potatomine') {
                     if (!p.plantTime) { p.plantTime = time; p.armed = false; }
-                    if (time - p.plantTime > 14000) p.armed = true; // 14s arm time
+                    if (time - p.plantTime > 14000) p.armed = true;
 
                     if (p.armed) {
                         const hitZ = state.zombies.find(z => Math.abs(z.x - px) < 2 && Math.abs(z.z - pz) < 1);
                         if (hitZ) {
-                            hitZ.hp -= 1800; // Instakill
-                            p.hp = 0; // Suicide
+                            hitZ.hp -= 1800;
+                            p.hp = 0;
                         }
                     }
                     return;
                 }
 
-                if (time - p.lastAction < 1500) return; // Cooldown for shooters
+                if (p.type === 'lilypad') return; // Passive
 
-                if (p.type === 'peashooter' || p.type === 'snowpea') {
-                    const hasTarget = state.zombies.some(z => Math.abs(z.z - pz) < 1 && z.x > px);
-                    if (hasTarget) {
-                        state.projectiles.push({
-                            id: Math.random().toString(),
-                            x: px, z: pz,
-                            vx: 30,
-                            isFrozen: p.type === 'snowpea'
-                        });
+                // SHOOTERS
+                const cooldown = p.type === 'repeater' ? 750 : 1500; // Repeater fires 2x as fast to simulate double shot
+
+                if (time - p.lastAction < cooldown) return;
+
+                if (['peashooter', 'snowpea', 'repeater', 'threepeater', 'gatlingpea', 'puffshroom', 'seashroom', 'fumeshroom', 'cactus', 'cabbagepult', 'kernelpult', 'melonpult'].includes(p.type)) {
+
+                    const fire = (laneZ, subtype = 'normal') => {
+                        const range = (p.type === 'puffshroom' || p.type === 'seashroom') ? 25 : 100;
+                        const hasTarget = state.zombies.some(z => Math.abs(z.z - laneZ) < 1 && z.x > px && z.x < px + range);
+
+                        if (hasTarget) {
+                            let dmg = 25;
+                            if (p.type === 'melonpult') dmg = 80;
+                            else if (p.type === 'cabbagepult' || p.type === 'kernelpult') dmg = 40;
+
+                            state.projectiles.push({
+                                id: Math.random().toString(),
+                                x: px, z: laneZ,
+                                vx: 30,
+                                isFrozen: p.type === 'snowpea',
+                                isLobbed: p.type.includes('pult'),
+                                dmg: dmg,
+                                fireType: 'normal'
+                            });
+                            return true;
+                        }
+                        return false;
+                    };
+
+                    let fired = false;
+                    if (p.type === 'threepeater') {
+                        const laneOffset = CONFIG.TILE_SIZE;
+                        fire(pz - laneOffset); fire(pz); fire(pz + laneOffset);
+                        fired = true;
+                    } else if (p.type === 'gatlingpea') {
+                        for (let i = 0; i < 4; i++) {
+                            const isMega = Math.random() < 0.1;
+                            state.projectiles.push({
+                                id: Math.random().toString(),
+                                x: px + i * 1.5, z: pz,
+                                vx: 30,
+                                dmg: isMega ? 75 : 25,
+                                fireType: 'normal',
+                                isMega: isMega
+                            });
+                        }
+                        fired = true;
+                    } else {
+                        fired = fire(pz);
+                    }
+
+                    if (fired || p.type === 'threepeater' || p.type === 'gatlingpea') {
                         p.lastAction = time;
                     }
-                } else if (p.type === 'sunflower') {
-                    if (time - p.lastAction > 5000) {
+                } else if (p.type === 'sunflower' || p.type === 'twin_sunflower' || p.type === 'sunshroom') {
+                    const sunCooldown = p.type === 'twin_sunflower' ? 4000 : 5000;
+                    if (time - p.lastAction > sunCooldown) {
                         state.suns.push({
                             id: Math.random().toString(),
                             x: px, y: 5, z: pz
                         });
+                        if (p.type === 'twin_sunflower') { // One more sun
+                            state.suns.push({ id: Math.random().toString(), x: px + 1, y: 5, z: pz });
+                        }
                         p.lastAction = time;
                     }
                 }
@@ -1367,30 +2366,55 @@
                 // Check eat
                 const myLaneParams = state.plants.filter(p => {
                     const pz = (p.gz - CONFIG.GRID_H / 2 + 0.5) * CONFIG.TILE_SIZE;
+                    if (z.type === 'zomboss') return true; // Zomboss hits everything!
                     return Math.abs(pz - z.z) < 1;
                 });
 
+                // ZOM-BOTANY PEA SHOOTING
+                if (z.type === 'zombotany_pea') {
+                    if (!z.lastShoot) z.lastShoot = 0;
+                    if (time - z.lastShoot > 2000) {
+                        const hasPlant = state.plants.some(p => {
+                            const plx = (p.gx - CONFIG.GRID_W / 2 + 0.5) * CONFIG.TILE_SIZE;
+                            const plz = (p.gz - CONFIG.GRID_H / 2 + 0.5) * CONFIG.TILE_SIZE;
+                            return Math.abs(plz - z.z) < 1 && plx < z.x;
+                        });
+                        if (hasPlant) {
+                            state.projectiles.push({
+                                id: Math.random().toString(),
+                                x: z.x - 2, z: z.z,
+                                vx: -30, dmg: 20, isZombie: true
+                            });
+                            z.lastShoot = time;
+                        }
+                    }
+                }
+
                 // Allow walking over Unarmed mines
                 const target = myLaneParams.find(p => {
-                    if (p.type === 'potatomine' && !p.armed) return false;
+                    if (p.type === 'potatomine' && !p.armed && z.type !== 'zomboss') return false;
                     const px = (p.gx - CONFIG.GRID_W / 2 + 0.5) * CONFIG.TILE_SIZE;
-                    return Math.abs(z.x - px) < 4 && z.x > px;
+                    const range = z.type === 'zomboss' ? 10 : 4;
+                    return Math.abs(z.x - px) < range && z.x > px;
                 });
 
                 if (target) {
-                    target.hp -= dt * 30;
+                    target.hp -= dt * (z.type === 'zomboss' ? 200 : 30);
                     if (target.hp <= 0) {
                         state.plants = state.plants.filter(x => x !== target);
                     }
                 } else {
-                    z.x -= dt * 5 * speedMult; // Move
+                    if (z.type === 'zomboss' && z.x <= 40) {
+                        z.x = 40; // Stop at 9th column
+                    } else {
+                        z.x -= dt * (z.speed || 5) * speedMult; // Move
+                    }
                 }
 
                 // Game Over Check
                 if (z.x < -((CONFIG.GRID_W / 2) * CONFIG.TILE_SIZE) - 2) {
                     state.active = false;
                     document.getElementById('game-over-screen').classList.remove('hidden');
-                    // Broadcast Game Over?
                 }
             });
 
@@ -1399,21 +2423,63 @@
                 const p = state.projectiles[i];
                 p.x += p.vx * dt;
 
+                // Torchwood/Plasmawood Check
+                state.plants.forEach(pl => {
+                    const plx = (pl.gx - CONFIG.GRID_W / 2 + 0.5) * CONFIG.TILE_SIZE;
+                    const plz = (pl.gz - CONFIG.GRID_H / 2 + 0.5) * CONFIG.TILE_SIZE;
+                    if (Math.abs(p.x - plx) < 2 && Math.abs(p.z - plz) < 1) {
+                        if (pl.type === 'torchwood' && p.fireType === 'normal') {
+                            p.fireType = 'fire';
+                            p.dmg = 50;
+                            p.isFrozen = false; // Ignite frozen peas
+                        } else if (pl.type === 'plasmawood' && p.fireType !== 'plasma') {
+                            p.fireType = 'plasma';
+                            p.dmg = 100;
+                            p.isFrozen = false;
+                        }
+                    }
+                });
+
                 // Hit?
-                const hitZ = state.zombies.find(z => Math.abs(z.x - p.x) < 2 && Math.abs(z.z - p.z) < 1);
-                if (hitZ) {
-                    hitZ.hp -= 25;
-                    if (p.isFrozen) {
-                        hitZ.frozen = true;
-                        hitZ.frozenUntil = time + 5000; // 5s freeze
-                        // Visual feedback handled in renderer if we sync it
+                if (p.isZombie) {
+                    const hitP = state.plants.find(pl => {
+                        const plx = (pl.gx - CONFIG.GRID_W / 2 + 0.5) * CONFIG.TILE_SIZE;
+                        const plz = (pl.gz - CONFIG.GRID_H / 2 + 0.5) * CONFIG.TILE_SIZE;
+                        return Math.abs(plx - p.x) < 2 && Math.abs(plz - p.z) < 1;
+                    });
+                    if (hitP) {
+                        hitP.hp -= p.dmg || 20;
+                        state.projectiles.splice(i, 1);
+                        continue;
                     }
-                    state.projectiles.splice(i, 1);
-                    if (hitZ.hp <= 0) {
-                        state.zombies = state.zombies.filter(x => x !== hitZ);
-                        state.score += 10;
+                } else {
+                    const hitZ = state.zombies.find(z => {
+                        const hrx = z.type === 'zomboss' ? 15 : 2;
+                        const hrz = z.type === 'zomboss' ? 15 : 1;
+                        return Math.abs(z.x - p.x) < hrx && Math.abs(z.z - p.z) < hrz;
+                    });
+                    if (hitZ) {
+                        hitZ.hp -= p.dmg || 25;
+                        if (p.isFrozen && hitZ.type !== 'zomboss') {
+                            hitZ.frozen = true;
+                            hitZ.frozenUntil = time + 5000;
+                        }
+                        if (p.fireType === 'plasma') {
+                            // Splash damage to nearby zombies
+                            state.zombies.forEach(z => {
+                                if (z !== hitZ && Math.abs(z.x - p.x) < 5 && Math.abs(z.z - p.z) < 5) {
+                                    z.hp -= 40;
+                                }
+                            });
+                        }
+                        state.projectiles.splice(i, 1);
+                        if (hitZ.hp <= 0) {
+                            state.zombies = state.zombies.filter(x => x !== hitZ);
+                            state.score += 10;
+                            state.coins += 10; // Earn coins!
+                        }
+                        continue;
                     }
-                    continue;
                 }
                 if (p.x > 100) state.projectiles.splice(i, 1);
             }
@@ -1461,14 +2527,49 @@
                             else if (ent.type === 'wallnut') mesh = createWallnut();
                             else if (ent.type === 'snowpea') mesh = createSnowPea();
                             else if (ent.type === 'potatomine') mesh = createPotatoMine();
+                            else if (ent.type === 'repeater') mesh = createRepeater();
+                            else if (ent.type === 'threepeater') mesh = createThreepeater();
+                            else if (ent.type === 'chomper') mesh = createChomper();
+                            else if (ent.type === 'lilypad') mesh = createLilyPad();
+                            else if (ent.type === 'torchwood') mesh = createTorchwood();
+                            else if (ent.type === 'plasmawood') mesh = createPlasmawood();
+                            else if (ent.type === 'gatlingpea') mesh = createGatlingPea();
+                            else if (ent.type.includes('shroom')) {
+                                let color = 0x9c27b0; // Default purple
+                                if (ent.type === 'puffshroom') color = 0xce93d8;
+                                else if (ent.type === 'sunshroom') color = 0xfdd835;
+                                else if (ent.type === 'iceshroom') color = 0x81d4fa;
+                                else if (ent.type === 'doomshroom') color = 0x212121;
+                                else if (ent.type === 'hypnoshroom') color = 0xe1bee7;
+                                else if (ent.type === 'seashroom') color = 0x4fc3f7;
+                                mesh = createMushroom(color);
+                            }
+                            else if (ent.type.includes('pult')) {
+                                let color = 0x4caf50;
+                                if (ent.type === 'kernelpult') color = 0xffeb3b;
+                                else if (ent.type === 'melonpult') color = 0x2e7d32;
+                                mesh = createCatapult(color);
+                            }
+                            else if (ent.type === 'squash') mesh = createSquash();
+                            else if (ent.type === 'tallnut') { mesh = createWallnut(); mesh.scale.set(1.2, 1.8, 1.2); }
+                            else if (ent.type === 'jalapeno') mesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.5, 2), new THREE.MeshStandardMaterial({ color: 0xd32f2f }));
+                            else if (ent.type === 'spikeweed') mesh = new THREE.Mesh(new THREE.BoxGeometry(2, 0.2, 2), new THREE.MeshStandardMaterial({ color: 0x33691e }));
+                            else if (ent.type === 'twin_sunflower') { mesh = createSunflower(); mesh.add(createSunflower()).position.x = 2; }
+                            else {
+                                // Default for rest
+                                mesh = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshStandardMaterial({ color: 0x4caf50 }));
+                            }
                         } else if (type === 'zombie') {
-                            mesh = createZombie();
+                            mesh = createZombie(ent.type);
                         } else if (type === 'sun') {
                             mesh = new THREE.Mesh(new THREE.SphereGeometry(2), matSun);
                             mesh.userData.type = 'SUN';
                             mesh.userData.id = ent.id;
                         } else if (type === 'projectile') {
-                            mesh = new THREE.Mesh(new THREE.SphereGeometry(0.5), ent.isFrozen ? matProjectileBlue : matProjectileGreen);
+                            const mat = ent.fireType === 'fire' ? new THREE.MeshBasicMaterial({ color: 0xff4f00 }) :
+                                (ent.fireType === 'plasma' ? new THREE.MeshBasicMaterial({ color: 0x00ffff }) :
+                                    (ent.isFrozen ? matProjectileBlue : matProjectileGreen));
+                            mesh = new THREE.Mesh(new THREE.SphereGeometry(ent.isMega ? 0.8 : 0.5), mat);
                         }
                         scene.add(mesh);
                         objects.meshMap.set(ent.id, mesh);
@@ -1545,11 +2646,28 @@
                             lLegG.rotation.x = Math.sin(time) * 0.6;
                             rLegG.rotation.x = Math.sin(time + Math.PI) * 0.6;
                         }
+                        const lArmG = mesh.getObjectByName('lArmGroup');
+                        const rArmG = mesh.getObjectByName('rArmGroup');
+                        if (lArmG && rArmG) {
+                            lArmG.rotation.x = Math.sin(time) * 0.4;
+                            rArmG.rotation.x = Math.sin(time + Math.PI) * 0.4;
+                        }
+
                         if (head) {
                             head.rotation.y = Math.sin(time * 0.5) * 0.1;
                             head.rotation.z = Math.sin(time * 0.2) * 0.05;
                         }
 
+                    } else if (type === 'projectile') {
+                        mesh.position.set(ent.x, 2, ent.z); // Slightly above ground
+                        // Update material if fireType changed
+                        const targetColor = ent.fireType === 'fire' ? 0xff4f00 : (ent.fireType === 'plasma' ? 0x00ffff : (ent.isFrozen ? 0x00ffff : 0x00ff00));
+                        if (mesh.material.color.getHex() !== targetColor) {
+                            mesh.material.color.setHex(targetColor);
+                            if (ent.fireType === 'plasma' || ent.fireType === 'fire') {
+                                mesh.scale.setScalar(ent.isMega ? 1.5 : 1.2);
+                            }
+                        }
                     } else if (type === 'sun') {
                         mesh.position.set(ent.x, ent.y, ent.z);
                         mesh.rotation.y += 0.02;
